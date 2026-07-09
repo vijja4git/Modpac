@@ -38,7 +38,7 @@ The device runs focus sessions, tracks simple activity signals (presence, idle t
 
 | Phase | Focus | Status |
 |-------|-------|--------|
-| **0** | Repo skeleton, build system, blink + UART | Not started |
+| **0** | Repo skeleton, build system, blink + UART | Complete |
 | **1** | Bare-metal USART + DMA ring buffers + packet protocol | Not started |
 | **2** | FreeRTOS + focus session state machine | Not started |
 | **3** | Presence / idle sensing + slack nudges | Not started |
@@ -62,8 +62,9 @@ Detailed goals, exit criteria, and checklists live in [`docs/ROADMAP.md`](docs/R
 ## Getting started
 
 1. Read [`HARDWARE.md`](HARDWARE.md) for the baseline BOM (Nucleo + button + LED/buzzer).
-2. Follow [`docs/ROADMAP.md`](docs/ROADMAP.md) — start at **Phase 0**.
-3. Use the Python HIL scripts in `tools/hil/` (coming in Phase 1) to exercise the serial protocol without extra peripherals.
+2. Build and flash firmware: [`firmware/README.md`](firmware/README.md).
+3. Follow [`docs/ROADMAP.md`](docs/ROADMAP.md) — **Phase 1** is next (DMA serial + protocol).
+4. Use the Python HIL scripts in `tools/hil/` (coming in Phase 1) to exercise the serial protocol without extra peripherals.
 
 ---
 

@@ -10,7 +10,7 @@ This document is the **source of truth** for what each phase means, when it is d
 
 | Phase | Name | Status | Target exit |
 |-------|------|--------|-------------|
-| 0 | Project skeleton | `not-started` | Builds, flashes, blinks, prints over UART |
+| 0 | Project skeleton | `complete` | Builds, flashes, blinks, prints over UART |
 | 1 | Bare-metal I/O + protocol | `not-started` | Host HIL can drive a session over serial |
 | 2 | RTOS + session engine | `not-started` | Full focus cycle on hardware, no PC required |
 | 3 | Activity sensing + nudges | `not-started` | Device detects leave-desk / missed check-in |
@@ -23,17 +23,17 @@ This document is the **source of truth** for what each phase means, when it is d
 
 **Goal:** A reproducible firmware tree and the smallest proof that hardware works.
 
-**Status:** `not-started`
+**Status:** `complete`
 
 ### Deliverables
 
-- [ ] Directory layout: `firmware/`, `drivers/`, `app/`, `protocol/`, `tools/hil/`, `docs/`
-- [ ] Build system (CMake + `arm-none-eabi-gcc` or STM32CubeIDE project)
-- [ ] Clock, GPIO, SysTick configured
-- [ ] UART `printf` debug on Nucleo virtual COM port
-- [ ] LED blink (or onboard LED toggle)
-- [ ] `.gitignore` for build artifacts and `.DS_Store`
-- [ ] `HARDWARE.md` filled in with your board variant and pin map
+- [x] Directory layout: `firmware/`, `drivers/`, `app/`, `protocol/`, `tools/hil/`, `docs/`
+- [x] Build system (CMake + `arm-none-eabi-gcc` or STM32CubeIDE project)
+- [x] Clock, GPIO, SysTick configured
+- [x] UART `printf` debug on Nucleo virtual COM port
+- [x] LED blink (or onboard LED toggle)
+- [x] `.gitignore` for build artifacts and `.DS_Store`
+- [x] `HARDWARE.md` filled in with your board variant and pin map
 
 ### Exit criteria
 
@@ -41,7 +41,8 @@ Firmware builds and flashes; serial terminal shows boot message and LED toggles 
 
 ### Notes
 
-_Add blockers, board revision, or toolchain version here._
+- Target: **NUCLEO-F401RE** @ 84 MHz SYSCLK, USART2 @ 115200 on ST-LINK VCP.
+- Build/flash instructions: `firmware/README.md`.
 
 ---
 
@@ -212,4 +213,4 @@ Use **two layers** so docs and execution stay in sync:
 
 | Date | Change |
 |------|--------|
-| 2026-07-09 | Reframed project as focus companion; reset phase status to match repo reality |
+| 2026-07-09 | Phase 0 firmware skeleton: CMake, HAL, blink + UART debug |
