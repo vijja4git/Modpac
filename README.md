@@ -1,27 +1,82 @@
-# Project Open-Assist 🧠🎙️✋
+# ModPac — Personal Focus Companion
 
-Name Modpac
+ModPac is a standalone, desk-side embedded device that helps you stay on daily tasks by limiting distractions and surfacing when attention drifts. It is also a hands-on learning project: bare-metal drivers, a real-time firmware stack, and custom communication protocols built from the ground up on an STM32 Nucleo board.
 
-Project Open-Assist is an open-source, modular, low-cost smart-hub companion designed to provide hands-free digital utility for individuals with limited mobility, sterile environments, or smart-home monitoring. Powered by a budget-friendly STM32 Nucleo board, the project integrates real-time audio streaming, cloud LLM API connectivity, and edge-based visual gesture recognition into a highly optimized, deterministic firmware stack.
-
-The core philosophy of this project is **strict architectural modularity** and **hardware agnosticism**. Every layer—from bare-metal peripheral drivers to the real-time application tasks—is decoupled, allowing developers to easily swap out sensors, displays, or wireless chips without breaking core business logic.
+The device runs focus sessions, tracks simple activity signals (presence, idle time, check-ins), and nudges you when you are slacking — without requiring a PC or phone app in early versions.
 
 ---
 
-## 🚀 Key Technical Features
-*   **Decoupled Driver Architecture:** Clean separation between MCU-specific low-level register abstractions (LL/Bare-Metal) and external component drivers (Displays, Cameras, Mics).
-*   **Asynchronous Asymmetrical Pipelines:** Utilizes Direct Memory Access (DMA) with lock-free circular ring buffers and Ping-Pong buffering for continuous audio and visual streaming with zero CPU stalling.
-*   **Multithreaded Real-Time Core:** Driven by FreeRTOS to manage concurrent high-priority signal ingest, mid-priority local processing, and low-priority graphical user interface rendering.
-*   **Hybrid Edge-Cloud Gateway:** Implements a custom, lightweight binary packet protocol (Header/Payload/CRC) to securely stream audio payloads to a local gateway for cloud AI processing.
+## Why this project exists
 
-## 🛠️ Project Roadmap
-*   **Phase 1:** Bare-Metal Core Bring-up & DMA Serial Ring Buffers *(Active/Complete)*
-*   **Phase 2:** RTOS Architecture & DMA Audio Pipeline Integration
-*   **Phase 3:** Local Gateway Link & Speech-to-Text / LLM API Integration
-*   **Phase 4:** DCMI Camera Capture & Frame-Parsing Gesture Recognition
-*   **Phase 5:** Fluid DMA Graphic Animations & UI Layer (LVGL)
+**Product goal:** A small, dedicated companion that keeps you accountable during work blocks — not another app fighting for your attention on the same screen you are trying to ignore.
 
-## 🤝 Contributing
-This project is built from the ground up to be highly approachable for contributors! Because of the modular component design, you can easily write and drop in drivers for whatever displays, sensors, or modules you have lying around. 
+**Learning goal:** Get comfortable building a custom embedded stack end to end — register-level drivers, DMA pipelines, FreeRTOS task design, and a binary host protocol — before adding richer sensing (audio, camera, display UI).
 
-Check out our `HARDWARE.md` file for a budget-friendly bill of materials (<$30) to get started on physical hardware, or use our Python Hardware-in-the-Loop simulation scripts to test and contribute code variations completely virtually.
+---
+
+## Design principles
+
+* **Strict modularity:** MCU HAL, board drivers, middleware, and application logic are decoupled so sensors, displays, and radios can be swapped without rewriting session logic.
+* **Deterministic I/O:** DMA, ring buffers, and ping-pong buffering for anything that streams continuously (serial, audio, video later).
+* **Standalone first:** The device must be useful on its own (timer + presence + nudges) before any gateway or cloud integration.
+* **Privacy by default:** Activity sensing stays on-device until you explicitly add a network path.
+
+---
+
+## Key technical features (planned)
+
+| Layer | What it does |
+|-------|----------------|
+| **Driver architecture** | STM32 LL / bare-metal HAL separated from external component drivers (buttons, displays, PIR, mic, camera). |
+| **RTOS core** | FreeRTOS with priority tiers: input ingest → session/activity logic → UI/notifications. |
+| **Activity engine** | Rule-based session state machine with presence and idle heuristics (ML/camera later). |
+| **Host protocol** | Lightweight binary frames (header / payload / CRC) over UART for debug, HIL simulation, and optional gateway link. |
+
+---
+
+## Roadmap at a glance
+
+| Phase | Focus | Status |
+|-------|-------|--------|
+| **0** | Repo skeleton, build system, blink + UART | Not started |
+| **1** | Bare-metal USART + DMA ring buffers + packet protocol | Not started |
+| **2** | FreeRTOS + focus session state machine | Not started |
+| **3** | Presence / idle sensing + slack nudges | Not started |
+| **4** | Richer sensing (mic, camera) + on-device UI | Not started |
+| **5** | Gateway / companion sync (optional) | Not started |
+
+Detailed goals, exit criteria, and checklists live in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+---
+
+## Documentation
+
+| Doc | Purpose |
+|-----|---------|
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phase definitions, status, and checklists |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Firmware layers, tasks, and data flow |
+| [`HARDWARE.md`](HARDWARE.md) | Bill of materials and wiring for baseline hardware |
+
+---
+
+## Getting started
+
+1. Read [`HARDWARE.md`](HARDWARE.md) for the baseline BOM (Nucleo + button + LED/buzzer).
+2. Follow [`docs/ROADMAP.md`](docs/ROADMAP.md) — start at **Phase 0**.
+3. Use the Python HIL scripts in `tools/hil/` (coming in Phase 1) to exercise the serial protocol without extra peripherals.
+
+---
+
+## Tracking progress
+
+**In-repo (source of truth):** Update phase status and checkboxes in [`docs/ROADMAP.md`](docs/ROADMAP.md) as you complete work.
+
+**GitHub (optional):** Use [GitHub Issues + Milestones](https://github.com/vijja4git/Modpac/issues) or [GitHub Projects](https://github.com/vijja4git/Modpac/projects) — one milestone per phase, one issue per checklist item. Link issues in the roadmap doc for traceability.
+
+See the *Progress tracking* section in `docs/ROADMAP.md` for a recommended workflow.
+
+---
+
+## License
+
+TBD — add a license file before publishing contributions.

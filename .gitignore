@@ -1,0 +1,32 @@
+# Build outputs
+build/
+cmake-build-*/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+
+# IDE / tooling
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# CubeMX / STM32CubeIDE
+Debug/
+Release/
+*.launch
+.settings/
