@@ -1,6 +1,7 @@
 #include "hal_gpio.h"
 
 #include "modpac_board.h"
+#include "stm32f401xe.h"
 
 void hal_gpio_init(void)
 {

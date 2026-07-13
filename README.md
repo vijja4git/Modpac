@@ -27,7 +27,7 @@ The device runs focus sessions, tracks simple activity signals (presence, idle t
 
 | Layer | What it does |
 |-------|----------------|
-| **Driver architecture** | STM32 LL / bare-metal HAL separated from external component drivers (buttons, displays, PIR, mic, camera). |
+| **Driver architecture** | MCU peripherals in `drivers/mcu_peripherals/`, component drivers in `drivers/components/`. |
 | **RTOS core** | FreeRTOS with priority tiers: input ingest → session/activity logic → UI/notifications. |
 | **Activity engine** | Rule-based session state machine with presence and idle heuristics (ML/camera later). |
 | **Host protocol** | Lightweight binary frames (header / payload / CRC) over UART for debug, HIL simulation, and optional gateway link. |
@@ -39,7 +39,7 @@ The device runs focus sessions, tracks simple activity signals (presence, idle t
 | Phase | Focus | Status |
 |-------|-------|--------|
 | **0** | Repo skeleton, build system, blink + UART | Complete |
-| **1** | Bare-metal USART + DMA ring buffers + packet protocol | Not started |
+| **1** | Modular layout, USART RX DMA ring buffer, CMSIS-NN stub | In progress |
 | **2** | FreeRTOS + focus session state machine | Not started |
 | **3** | Presence / idle sensing + slack nudges | Not started |
 | **4** | Richer sensing (mic, camera) + on-device UI | Not started |

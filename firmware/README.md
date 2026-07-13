@@ -1,11 +1,12 @@
 # ModPac Firmware
 
-Bare-metal firmware for **NUCLEO-F401RE** (STM32F401RE).
+Bare-metal / RTOS-ready firmware for **NUCLEO-F401RE** (STM32F401RE).
 
 ## Prerequisites
 
 - [ARM GNU Toolchain](https://developer.arm.com/downloads/-/gnu-rm) (`arm-none-eabi-gcc`)
 - [CMake](https://cmake.org/) 3.20+
+- Network access on first configure (CMake FetchContent downloads CMSIS-Core and CMSIS-NN)
 - [OpenOCD](https://openocd.org/) or STM32CubeProgrammer (for flashing)
 
 **macOS (Homebrew):**
@@ -13,8 +14,6 @@ Bare-metal firmware for **NUCLEO-F401RE** (STM32F401RE).
 ```bash
 brew install arm-none-eabi-gcc cmake openocd
 ```
-
-Homebrew's `arm-none-eabi-gcc` does not ship newlib headers; this project uses vendored `modpac_types.h` instead. For full `printf`/newlib support, install the [ARM GNU Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) (`gcc-arm-embedded` cask) and point `CMAKE_C_COMPILER` at that install.
 
 ## Build
 
@@ -41,29 +40,17 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg \
 
 Connect USB to the Nucleo. Open the ST-LINK virtual COM port at **115200 8N1**.
 
-Expected output:
+Expected output includes Phase 1 banners, gesture-task checksum lines, and 500 ms heartbeats.
+
+## Modular layout
 
 ```
-ModPac firmware — Phase 0
-Board: NUCLEO-F401RE
-Sysclk: 84000000 Hz
-Ready. LD2 (PA5) blinks every 500 ms.
-[500 ms] heartbeat
-...
+../app/src/                  Application (main, gesture_task)
+../drivers/mcu_peripherals/  MCU HAL + uart_dma
+../drivers/components/       Board peripherals (placeholder)
+../middleware/cmsis_nn/      CMSIS-NN inference stub
+../middleware/freertos/      FreeRTOS placeholder
+firmware/                    Build root, startup, linker, device headers
 ```
 
-The green **LD2** LED on PA5 toggles every 500 ms.
-
-## Layout
-
-```
-firmware/
-  hal/          MCU register-level drivers (RCC, GPIO, USART, SysTick)
-  include/      Device headers and board pin map
-  src/          main, syscalls, system init
-  startup/      Vector table and Reset_Handler
-  linker/       STM32F401RETx_FLASH.ld
-  cmake/        arm-none-eabi toolchain file
-```
-
-Higher layers (`drivers/`, `app/`, `protocol/`) are placeholders until later phases.
+CMake targets: `modpac_app` → `modpac_cmsis_nn` → `modpac_mcu`. The `app/` layer cannot include `firmware/include/stm32f401xe.h`.

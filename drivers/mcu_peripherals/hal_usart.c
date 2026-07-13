@@ -2,6 +2,7 @@
 
 #include "hal_rcc.h"
 #include "modpac_board.h"
+#include "stm32f401xe.h"
 
 void hal_usart_debug_init(void)
 {

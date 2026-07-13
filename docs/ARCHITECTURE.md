@@ -70,10 +70,15 @@ Inter-task IPC: queues for discrete events (`BTN_PRESS`, `PRESENCE_LOST`), softw
 
 ## Data paths
 
-### Serial / host (Phase 1+)
+### Serial / host (Phase 1)
 
-- USART + DMA → RX ring buffer → frame parser → `session_task` / `telemetry_task`
-- TX path: event queue → frame builder → TX ring buffer → DMA
+- USART2 + DMA1 Stream5 (circular) → idle-line ISR advances SPSC ring head → `uart_dma_read()` in application super-loop (non-blocking)
+- TX path (Phase 1+): event queue → frame builder → TX ring buffer → DMA
+
+### ML inference (Phase 1 stub)
+
+- `gesture_task` fills an `int8_t` sensor/frame buffer → `nn_inference_conv2d_s8_demo()` → CMSIS-NN `arm_convolve_wrapper_s8()` on Cortex-M4 DSP paths
+- Weights, biases, and per-channel quant params are embedded in `middleware/cmsis_nn/nn_inference.c`
 
 ### Sensors (Phase 3+)
 
@@ -88,18 +93,27 @@ Host-facing messages are defined in `docs/PROTOCOL.md` (added in Phase 1). The d
 
 ---
 
-## Directory layout (target)
+## Directory layout
 
 ```
+app/
+  src/           main.c, gesture_task.c, (future RTOS tasks)
+  inc/           public application headers
+drivers/
+  mcu_peripherals/   RCC, GPIO, USART, uart_dma, SysTick (register-level)
+  components/        display_st7789, camera_ov7670, … (Phase 4+)
+middleware/
+  freertos/      RTOS kernel placeholder (Phase 2)
+  cmsis_nn/      CMSIS-NN inference wrapper + FetchContent
 firmware/
-  src/           # main, startup, FreeRTOS hook
-  hal/           # STM32 register-level code
-drivers/         # board peripherals
-app/             # session_manager, activity_monitor, notifier
-protocol/        # frame encode/decode, CRC
-tools/hil/       # Python serial simulator
-docs/            # ROADMAP, ARCHITECTURE, PROTOCOL
+  CMakeLists.txt build root, startup, linker, device headers
+  include/       stm32f401xe.h, modpac_board.h (not visible to app/)
+protocol/        frame encode/decode, CRC
+tools/hil/       Python serial simulator
+docs/            ROADMAP, ARCHITECTURE, PROTOCOL
 ```
+
+**Boundary rule:** `app/` sources include only `drivers/` and `middleware/cmsis_nn/` headers. Register definitions in `firmware/include/stm32f401xe.h` are compiled exclusively into `modpac_mcu`.
 
 ---
 

@@ -2,7 +2,7 @@
 
 #include "modpac_types.h"
 
-/* STM32F401xE — minimal register map for Phase 0 HAL */
+/* STM32F401xE — register map for ModPac HAL */
 
 #define PERIPH_BASE      0x40000000UL
 #define APB1PERIPH_BASE  PERIPH_BASE
@@ -14,9 +14,12 @@
 #define GPIOA_BASE       (AHB1PERIPH_BASE + 0x0000UL)
 #define GPIOC_BASE       (AHB1PERIPH_BASE + 0x0800UL)
 #define USART2_BASE      (APB1PERIPH_BASE + 0x4400UL)
+#define DMA1_BASE        (AHB1PERIPH_BASE + 0x6000UL)
+#define DMA1_STREAM5_BASE (DMA1_BASE + 0x88UL)
 
 #define SCS_BASE         0xE000E000UL
 #define SYSTICK_BASE     (SCS_BASE + 0x0010UL)
+#define NVIC_BASE        (SCS_BASE + 0x0100UL)
 
 typedef struct {
     volatile uint32_t MODER;
@@ -67,11 +70,49 @@ typedef struct {
     volatile uint32_t CALIB;
 } SysTick_TypeDef;
 
+typedef struct {
+    volatile uint32_t CR;
+    volatile uint32_t NDTR;
+    volatile uint32_t PAR;
+    volatile uint32_t M0AR;
+    volatile uint32_t M1AR;
+    volatile uint32_t FCR;
+} DMA_Stream_TypeDef;
+
+typedef struct {
+    volatile uint32_t LISR;
+    volatile uint32_t HISR;
+    volatile uint32_t LIFCR;
+    volatile uint32_t HIFCR;
+} DMA_TypeDef;
+
+typedef struct {
+    volatile uint32_t ISER[8];
+    uint32_t RESERVED0[24];
+    volatile uint32_t ICER[8];
+    uint32_t RESERVED1[24];
+    volatile uint32_t ISPR[8];
+    uint32_t RESERVED2[24];
+    volatile uint32_t ICPR[8];
+    uint32_t RESERVED3[24];
+    volatile uint32_t IABR[8];
+    uint32_t RESERVED4[56];
+    volatile uint8_t IP[240];
+} NVIC_TypeDef;
+
 #define RCC     ((RCC_TypeDef *)RCC_BASE)
 #define GPIOA   ((GPIO_TypeDef *)GPIOA_BASE)
 #define GPIOC   ((GPIO_TypeDef *)GPIOC_BASE)
 #define USART2  ((USART_TypeDef *)USART2_BASE)
 #define SysTick ((SysTick_TypeDef *)SYSTICK_BASE)
+#define DMA1    ((DMA_TypeDef *)DMA1_BASE)
+#define DMA1_Stream5 ((DMA_Stream_TypeDef *)DMA1_STREAM5_BASE)
+#define NVIC    ((NVIC_TypeDef *)NVIC_BASE)
+
+typedef enum {
+    DMA1_Stream5_IRQn = 9,
+    USART2_IRQn       = 38,
+} IRQn_Type;
 
 /* RCC */
 #define RCC_CR_HSION            (1U << 0)
@@ -94,6 +135,7 @@ typedef struct {
 
 #define RCC_AHB1ENR_GPIOAEN     (1U << 0)
 #define RCC_AHB1ENR_GPIOCEN     (1U << 2)
+#define RCC_AHB1ENR_DMA1EN      (1U << 21)
 #define RCC_APB1ENR_USART2EN    (1U << 17)
 
 /* GPIO */
@@ -108,8 +150,26 @@ typedef struct {
 #define USART_CR1_UE            (1U << 13)
 #define USART_CR1_TE            (1U << 3)
 #define USART_CR1_RE            (1U << 2)
+#define USART_CR1_IDLEIE        (1U << 4)
 #define USART_SR_TXE            (1U << 7)
 #define USART_SR_RXNE           (1U << 5)
+#define USART_SR_IDLE           (1U << 4)
+#define USART_SR_ORE            (1U << 3)
+#define USART_CR3_DMAR          (1U << 6)
+
+/* DMA stream */
+#define DMA_SxCR_EN             (1U << 0)
+#define DMA_SxCR_CIRC           (1U << 8)
+#define DMA_SxCR_MINC           (1U << 10)
+#define DMA_SxCR_CHSEL(ch)      ((uint32_t)(ch) << 25)
+#define DMA_SxCR_DIR_P2M        (0U << 6)
+
+#define DMA_HISR_TEIF5          (1U << 9)
+#define DMA_HISR_HTIF5          (1U << 10)
+#define DMA_HISR_TCIF5          (1U << 11)
+#define DMA_HIFCR_CTEIF5        (1U << 9)
+#define DMA_HIFCR_CHTIF5        (1U << 10)
+#define DMA_HIFCR_CTCIF5        (1U << 11)
 
 /* SysTick */
 #define SYSTICK_CTRL_ENABLE     (1U << 0)
@@ -118,3 +178,15 @@ typedef struct {
 
 #define HSE_VALUE   8000000UL
 #define SYSCLK_FREQ 84000000UL
+
+#define __DMB() __asm volatile ("dmb 0xF" ::: "memory")
+
+static inline void NVIC_EnableIRQ(IRQn_Type irq)
+{
+    NVIC->ISER[((uint32_t)irq) >> 5U] = (1U << ((uint32_t)irq & 0x1FU));
+}
+
+static inline void NVIC_SetPriority(IRQn_Type irq, uint32_t priority)
+{
+    NVIC->IP[irq] = (uint8_t)((priority << (8U - 4U)) & 0xFFU);
+}
